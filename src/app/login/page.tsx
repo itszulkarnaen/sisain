@@ -54,8 +54,8 @@ export default function LoginPage() {
       setIsRegister(targetRegister);
       setTimeout(() => {
         setIsTransitioning(false);
-      }, 40);
-    }, 160);
+      }, 50);
+    }, 200);
   };
 
   // Check if already logged in or guest, and load remembered email
@@ -221,7 +221,7 @@ export default function LoginPage() {
         }}
       >
         {/* Top Decorative Header Area */}
-        <section className="relative px-6 pt-3 sm:pt-5 pb-0 flex flex-col items-center justify-start overflow-hidden text-white shrink-0">
+        <section className="relative px-6 pt-8 sm:pt-10 pb-1 flex flex-col items-center justify-start overflow-hidden text-white shrink-0">
           {/* Soft Radial Glow Backdrop */}
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 h-72 rounded-full bg-indigo-400/25 blur-3xl pointer-events-none z-0" />
           <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 rounded-full bg-purple-300/20 blur-2xl pointer-events-none z-0" />
@@ -289,27 +289,31 @@ export default function LoginPage() {
             </div>
           </div>
 
-          {/* Main Financial Vector Illustration with Higher Positioning */}
-          <div className="relative w-full flex items-center justify-center z-10 pointer-events-none -mt-2 pb-0 -mb-8 sm:-mb-10">
+          {/* Main Financial Vector Illustration with Balanced Breathing Room */}
+          <div className="relative w-full flex items-center justify-center z-10 pointer-events-none pb-0 -mb-4 sm:-mb-6">
             <Image
               src="/sisa.in_financial_illustration_transparent.png"
               alt="sisa.in Financial Illustration"
               width={340}
               height={300}
               priority
-              className="w-full max-w-[270px] sm:max-w-[315px] mx-auto object-contain drop-shadow-xl relative z-10 transform -translate-y-3 sm:-translate-y-5"
+              className="w-full max-w-[260px] sm:max-w-[295px] mx-auto object-contain drop-shadow-xl relative z-10"
             />
           </div>
         </section>
 
-        {/* Bottom Card Container (Bottom Sheet) Pulled Higher Up */}
-        <div className="w-full bg-white rounded-t-[36px] sm:rounded-b-[40px] px-6 pt-6 pb-6 shadow-2xl z-20 flex flex-col justify-between -mt-6 sm:-mt-8 flex-1 sm:flex-initial">
-          {/* Animated Transition Container for Form */}
+        {/* Bottom Card Container (Bottom Sheet) with Full Card Transition */}
+        <div
+          className={`w-full bg-white rounded-t-[36px] sm:rounded-b-[40px] px-6 pt-6 pb-6 shadow-2xl z-20 flex flex-col justify-between -mt-3 sm:-mt-5 flex-1 sm:flex-initial transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] transform ${
+            isTransitioning
+              ? 'translate-y-16 opacity-85'
+              : 'translate-y-0 opacity-100'
+          }`}
+        >
+          {/* Animated Transition Container for Form Content */}
           <div
-            className={`transition-all duration-200 ease-out transform ${
-              isTransitioning
-                ? 'opacity-0 translate-y-6 scale-[0.98]'
-                : 'opacity-100 translate-y-0 scale-100'
+            className={`transition-opacity duration-200 ${
+              isTransitioning ? 'opacity-30' : 'opacity-100'
             }`}
           >
             {/* Title & Toggle Header */}
