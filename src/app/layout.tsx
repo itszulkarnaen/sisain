@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   manifest: "/manifest.json",
   icons: {
     icon: [
-      { url: "/sisa_in_lew_logo.png" },
+      { url: "/sisa_in_lew_logo.png", type: "image/png" },
       { url: "/favicon.ico" },
     ],
     shortcut: "/sisa_in_lew_logo.png",

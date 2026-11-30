@@ -206,7 +206,7 @@ export default function LoginPage() {
         className="w-full max-w-[400px] min-h-screen sm:min-h-[820px] sm:max-h-[920px] sm:rounded-[40px] shadow-2xl relative overflow-hidden flex flex-col justify-between"
         style={{
           background:
-            'linear-gradient(160deg, rgb(67, 56, 202) 0%, rgb(91, 33, 182) 55%, rgb(99, 102, 241) 100%)',
+            'linear-gradient(160deg, #6f70e8 0%, rgb(66 61 194 / 87%) 55%, rgb(99, 102, 241) 100%)',
         }}
       >
         {/* Top Decorative Header Area */}
