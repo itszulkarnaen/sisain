@@ -1,8 +1,10 @@
-const CACHE_NAME = 'sisain-v4';
+const CACHE_NAME = 'sisain-v5';
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',
   '/sisain.png',
+  '/sisa_in_lew_logo.png',
+  '/logo_sisa.in_512x512.png',
   '/icon-192.png',
   '/icon-512.png',
   '/pics/boy.png',
