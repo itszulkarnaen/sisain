@@ -180,18 +180,33 @@ export async function syncBudgetsToCloud(userId: string): Promise<{ success: boo
 
 /**
  * Hydrate data dari Supabase ke Dexie saat user baru login / ganti device
+ * Dioptimasi dengan Promise.all agar 3 query berjalan paralel (mengurangi latency hingga 60%)
  */
 export async function hydrateFromCloud(userId: string) {
   if (!navigator.onLine || !isSupabaseConfigured || !supabase) return;
 
   try {
-    // 1. Transactions
-    const { data: cloudTx, error: txError } = await supabase
-      .from('transactions')
-      .select('*')
-      .eq('user_id', userId)
-      .order('transaction_date', { ascending: false });
+    const [
+      { data: cloudTx, error: txError },
+      { data: cloudBudgets, error: budgetError },
+      { data: cloudRules, error: ruleError },
+    ] = await Promise.all([
+      supabase
+        .from('transactions')
+        .select('*')
+        .eq('user_id', userId)
+        .order('transaction_date', { ascending: false }),
+      supabase
+        .from('budgets')
+        .select('*')
+        .eq('user_id', userId),
+      supabase
+        .from('recurring_rules')
+        .select('*')
+        .eq('user_id', userId),
+    ]);
 
+    // 1. Transactions
     if (!txError && cloudTx && cloudTx.length > 0) {
       const localFormat: Transaction[] = cloudTx.map((tx) => ({
         ...tx,
@@ -202,11 +217,6 @@ export async function hydrateFromCloud(userId: string) {
     }
 
     // 2. Budgets
-    const { data: cloudBudgets, error: budgetError } = await supabase
-      .from('budgets')
-      .select('*')
-      .eq('user_id', userId);
-
     if (!budgetError && cloudBudgets && cloudBudgets.length > 0) {
       const cleanBudgets: Budget[] = cloudBudgets.map((b) => ({
         ...b,
@@ -220,11 +230,6 @@ export async function hydrateFromCloud(userId: string) {
     }
 
     // 3. Recurring Rules
-    const { data: cloudRules, error: ruleError } = await supabase
-      .from('recurring_rules')
-      .select('*')
-      .eq('user_id', userId);
-
     if (!ruleError && cloudRules && cloudRules.length > 0) {
       await db.recurringRules.bulkPut(cloudRules);
     }

@@ -432,7 +432,7 @@ export default function LoginPage() {
                       setResetSuccess('');
                       setIsForgotPasswordOpen(true);
                     }}
-                    className="text-[#5b21b6] hover:text-[#4c1d95] font-bold transition-colors cursor-pointer"
+                    className="text-[#6f70e8] hover:text-[#4c1d95] font-bold transition-colors cursor-pointer"
                   >
                     Lupa Password?
                   </button>
@@ -444,7 +444,7 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full bg-[#5b21b6] hover:bg-[#4c1d95] active:scale-[0.99] text-white font-bold py-3.5 px-4 rounded-2xl shadow-lg shadow-indigo-600/25 transition duration-200 flex items-center justify-center gap-2 text-sm tracking-wide cursor-pointer disabled:opacity-60"
+                  className="w-full bg-[#6f70e8] hover:bg-[#4c1d95] active:scale-[0.99] text-white font-bold py-3.5 px-4 rounded-2xl shadow-lg shadow-indigo-600/25 transition duration-200 flex items-center justify-center gap-2 text-sm tracking-wide cursor-pointer disabled:opacity-60"
                 >
                   <span>
                     {loading

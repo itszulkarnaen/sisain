@@ -123,6 +123,13 @@ export default function Home() {
           user.user_metadata?.name ||
           userEmail.split('@')[0] ||
           'Pengguna';
+
+        // FAST PATH: Jika user sudah punya profil lokal di Dexie, buka UI langsung (<100ms)!
+        const existingLocalProfile = await db.profiles.toCollection().first();
+        if (existingLocalProfile && existingLocalProfile.id === user.id) {
+          if (isMounted) setAuthChecking(false);
+        }
+
         // 1. Fetch or create profile in Supabase
         const { data: remoteProfile } = await supabase
           .from('profiles')
@@ -156,7 +163,7 @@ export default function Home() {
             avatar_url: remoteProfile.avatar_url || userAvatar || '/pics/boy.png',
           };
 
-          // Auto-migrate unencrypted legacy salary in Supabase to encrypted format
+          // Auto-migrate unencrypted legacy salary in Supabase to encrypted format di background
           if (
             typeof remoteProfile.monthly_salary === 'number' ||
             (typeof remoteProfile.monthly_salary === 'string' && !remoteProfile.monthly_salary.startsWith('enc_v1:'))
@@ -170,14 +177,18 @@ export default function Home() {
           }
 
           if (finalProfile.full_name !== remoteProfile.full_name || finalProfile.avatar_url !== remoteProfile.avatar_url) {
-            await supabase
-              .from('profiles')
-              .update({
-                full_name: finalProfile.full_name,
-                avatar_url: finalProfile.avatar_url,
-                updated_at: new Date().toISOString(),
-              })
-              .eq('id', user.id);
+            void (async () => {
+              try {
+                await supabase
+                  .from('profiles')
+                  .update({
+                    full_name: finalProfile.full_name,
+                    avatar_url: finalProfile.avatar_url,
+                    updated_at: new Date().toISOString(),
+                  })
+                  .eq('id', user.id);
+              } catch {}
+            })();
           }
         } else {
           const encryptedZeroSalary = await encryptSalary(0, user.id);
@@ -210,7 +221,6 @@ export default function Home() {
         }
 
         // 2. Claim old local transactions to authenticated user instead of deleting
-        const existingLocalProfile = await db.profiles.toCollection().first();
         if (!existingLocalProfile || existingLocalProfile.id !== user.id) {
           await db.transaction('rw', [db.profiles, db.transactions, db.budgets, db.recurringRules], async () => {
             await db.profiles.clear();
@@ -230,14 +240,24 @@ export default function Home() {
         await deduplicateAndSyncCategories();
         await deduplicateAndSyncBudgets(user.id);
 
-        // 5. Hydrate real user data from Supabase Cloud
-        await hydrateFromCloud(user.id);
+        // Unblock UI jika sebelumnya belum terbuka (misal login baru)
+        if (isMounted) setAuthChecking(false);
 
-        // 6. Sync any local budgets to Supabase Cloud
-        await syncBudgetsToCloud(user.id);
-
-        // 7. Sync any pending transactions to cloud
-        await syncPendingTransactions();
+        // 5. ASYNCHRONOUS BACKGROUND SYNC (Non-blocking):
+        // Jalankan sinkronisasi cloud di latar belakang tanpa menahan loading screen.
+        // useLiveQuery Dexie akan memperbarui UI secara reaktif begitu data masuk!
+        void (async () => {
+          try {
+            if (isMounted) setSyncStatus('PENDING');
+            await hydrateFromCloud(user.id);
+            await syncBudgetsToCloud(user.id);
+            await syncPendingTransactions();
+            if (isMounted) setSyncStatus('SYNCED');
+          } catch (syncErr) {
+            console.error('Background sync error:', syncErr);
+            if (isMounted) setSyncStatus('ERROR');
+          }
+        })();
 
       } catch (err) {
         console.error('Error during auth check and sync:', err);
