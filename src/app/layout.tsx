@@ -1,8 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import { MaintenanceGuard } from "@/components/common/MaintenanceGuard";
 import "./globals.css";
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  variable: "--font-plus-jakarta-sans",
+  subsets: ["latin"],
+});
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -47,7 +52,7 @@ export default function RootLayout({
   return (
     <html lang="id">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-slate-100 selection:bg-[#7e7ef1] selection:text-white`}
+        className={`${plusJakartaSans.variable} ${geistSans.variable} ${geistMono.variable} font-sans antialiased bg-slate-100 selection:bg-[#7e7ef1] selection:text-white`}
       >
         <ServiceWorkerRegister />
         <MaintenanceGuard>{children}</MaintenanceGuard>

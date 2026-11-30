@@ -271,40 +271,16 @@ export default function LoginPage() {
             </div>
           </div>
 
-          {/* Brand Header */}
-          <div className="relative z-10 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-xl bg-white/10 backdrop-blur-xs border border-white/20 p-1 flex items-center justify-center shadow-xs">
-                <Image
-                  src="/sisa_in_lew_logo.png"
-                  alt="sisa.in icon"
-                  width={24}
-                  height={24}
-                  className="object-contain"
-                />
-              </div>
-              <span className="text-sm font-extrabold tracking-tight text-white/90">
-                sisa<span className="text-amber-300">.in</span>
-              </span>
-            </div>
-
-            <span className="text-[10px] font-semibold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-white/80 backdrop-blur-xs">
-              Smart Expense
-            </span>
-          </div>
-
-          {/* Mascot Center Illustration */}
-          <div className="relative w-full flex-1 flex items-center justify-center z-10 pt-2 pb-0">
-            <div className="relative w-44 h-44 sm:w-48 sm:h-48 flex items-center justify-center animate-float">
-              <Image
-                src="/logo_sisa.in_512x512.png"
-                alt="sisa.in Mascot Character"
-                width={210}
-                height={210}
-                priority
-                className="w-full h-full object-contain filter drop-shadow-[0_16px_24px_rgba(0,0,0,0.3)]"
-              />
-            </div>
+          {/* Main Financial Vector Illustration with Bottom Sheet Overlap */}
+          <div className="relative w-full flex-1 flex items-end justify-center z-10 pointer-events-none -mb-6 sm:-mb-8 pb-2">
+            <Image
+              src="/sisa.in_financial_illustration_transparent.png"
+              alt="sisa.in Financial Illustration"
+              width={340}
+              height={300}
+              priority
+              className="w-full max-w-[320px] sm:max-w-[340px] mx-auto object-contain drop-shadow-xl relative z-10"
+            />
           </div>
         </section>
 
