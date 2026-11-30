@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/lib/db/dexie';
@@ -26,6 +25,7 @@ import { ReportsView } from '@/components/views/ReportsView';
 import { ProfileView } from '@/components/views/ProfileView';
 import { ConfirmModal } from '@/components/common/ConfirmModal';
 import { DesktopNoticeBanner } from '@/components/common/DesktopNoticeBanner';
+import { LoadingScreen } from '@/components/common/LoadingScreen';
 import { isMaintenanceActive } from '@/config/maintenance';
 import { encryptSalary, decryptSalary } from '@/lib/crypto/salaryCipher';
 import { formatRupiah } from '@/lib/utils/currency';
@@ -885,23 +885,7 @@ export default function Home() {
   };
 
   if (authChecking) {
-    return (
-      <main className="min-h-screen bg-slate-100 flex items-center justify-center">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-14 h-14 rounded-2xl overflow-hidden shadow-lg shadow-[#7e7ef1]/25 animate-pulse border border-[#a0dafd]/50 bg-white flex items-center justify-center p-1.5">
-            <Image
-              src="/sisa_in_lew_logo.png"
-              alt="sisa.in logo"
-              width={56}
-              height={56}
-              className="w-full h-full object-contain"
-              priority
-            />
-          </div>
-          <p className="text-xs font-bold text-slate-500">Memuat sisa.in...</p>
-        </div>
-      </main>
-    );
+    return <LoadingScreen />;
   }
 
   return (
