@@ -101,13 +101,13 @@ export const PwaInstallModal: React.FC<PwaInstallModalProps> = ({
 
         {/* Header Preview */}
         <div className="flex items-center gap-3.5 mb-4 pr-6">
-          <div className="relative w-14 h-14 rounded-2xl overflow-hidden border border-slate-200/80 shadow-md shrink-0 bg-white">
+          <div className="relative w-14 h-14 rounded-2xl overflow-hidden border border-slate-200/80 shadow-md shrink-0 bg-white flex items-center justify-center p-1.5">
             <Image
-              src="/icon-192.png"
+              src="/sisa_in_lew_logo.png"
               alt="sisa.in Icon"
-              fill
-              className="object-cover"
-              sizes="56px"
+              width={56}
+              height={56}
+              className="object-contain"
             />
           </div>
           <div>

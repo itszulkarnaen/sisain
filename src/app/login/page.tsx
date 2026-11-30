@@ -8,7 +8,6 @@ import {
   Lock,
   Mail,
   User,
-  ArrowRight,
   Eye,
   EyeOff,
   KeyRound,

@@ -24,9 +24,12 @@ export const metadata: Metadata = {
   description: "Aplikasi pencatatan transaksi & pengelola gaji harian cerdas dengan otomasi tagihan bulanan untuk pekerja 9-to-5.",
   manifest: "/manifest.json",
   icons: {
-    icon: "/favicon.ico",
-    shortcut: "/favicon.ico",
-    apple: "/apple-icon.png",
+    icon: [
+      { url: "/sisa_in_lew_logo.png" },
+      { url: "/favicon.ico" },
+    ],
+    shortcut: "/sisa_in_lew_logo.png",
+    apple: "/sisa_in_lew_logo.png",
   },
   appleWebApp: {
     capable: true,

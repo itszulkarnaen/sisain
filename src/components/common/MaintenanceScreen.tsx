@@ -24,9 +24,9 @@ export function MaintenanceScreen() {
       {/* Top Branding */}
       <header className="w-full max-w-md flex items-center justify-between z-10">
         <div className="flex items-center gap-2.5">
-          <div className="w-10 h-10 rounded-2xl bg-white shadow-sm border border-slate-100 flex items-center justify-center p-1.5">
+          <div className="w-10 h-10 rounded-2xl bg-white shadow-sm border border-slate-100 flex items-center justify-center p-1">
             <Image
-              src="/sisain.png"
+              src="/sisa_in_lew_logo.png"
               alt="sisa.in logo"
               width={36}
               height={36}

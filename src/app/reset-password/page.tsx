@@ -78,14 +78,14 @@ export default function ResetPasswordPage() {
 
         {/* Top Header */}
         <div className="relative z-10 pt-4">
-          <div className="w-16 h-16 rounded-2xl overflow-hidden shadow-lg shadow-[#7e7ef1]/20 mb-4 border border-[#a0dafd]/40 bg-white">
+          <div className="w-16 h-16 rounded-2xl overflow-hidden shadow-lg shadow-[#7e7ef1]/20 mb-4 border border-[#a0dafd]/40 bg-white flex items-center justify-center p-2">
             <Image
-              src="/sisain.png"
+              src="/sisa_in_lew_logo.png"
               alt="sisa.in logo"
               width={64}
               height={64}
               priority
-              className="w-full h-full object-cover"
+              className="w-full h-full object-contain"
             />
           </div>
 

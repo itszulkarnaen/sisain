@@ -888,13 +888,13 @@ export default function Home() {
     return (
       <main className="min-h-screen bg-slate-100 flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-14 h-14 rounded-2xl overflow-hidden shadow-lg shadow-[#7e7ef1]/25 animate-pulse border border-[#a0dafd]/50 bg-white">
+          <div className="w-14 h-14 rounded-2xl overflow-hidden shadow-lg shadow-[#7e7ef1]/25 animate-pulse border border-[#a0dafd]/50 bg-white flex items-center justify-center p-1.5">
             <Image
-              src="/sisain.png"
+              src="/sisa_in_lew_logo.png"
               alt="sisa.in logo"
               width={56}
               height={56}
-              className="w-full h-full object-cover"
+              className="w-full h-full object-contain"
               priority
             />
           </div>

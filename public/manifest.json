@@ -9,8 +9,20 @@
   "orientation": "portrait",
   "icons": [
     {
+      "src": "/sisa_in_lew_logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
       "src": "/icon-192.png",
       "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo_sisa.in_512x512.png",
+      "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
     },
@@ -19,11 +31,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
-    },
-    {
-      "src": "/sisain.png",
-      "sizes": "1083x1121",
-      "type": "image/png"
     }
   ]
 }
