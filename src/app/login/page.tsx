@@ -454,7 +454,6 @@ export default function LoginPage() {
                       ? 'Buat Akun Gratis'
                       : 'Masuk ke sisa.in'}
                   </span>
-                  <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
             </form>
