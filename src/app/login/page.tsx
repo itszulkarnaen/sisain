@@ -37,9 +37,6 @@ export default function LoginPage() {
   const [resetSuccess, setResetSuccess] = useState('');
   const [resetError, setResetError] = useState('');
 
-  // Toast / notification for Apple OAuth
-  const [appleToast, setAppleToast] = useState(false);
-
   // Transition state for switching between Login and Register smoothly
   const [isTransitioning, setIsTransitioning] = useState(false);
 
@@ -168,13 +165,6 @@ export default function LoginPage() {
     }
   };
 
-  const handleAppleAuthClick = () => {
-    setAppleToast(true);
-    setTimeout(() => {
-      setAppleToast(false);
-    }, 3500);
-  };
-
   const handleSendResetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     setResetError('');
@@ -214,7 +204,7 @@ export default function LoginPage() {
     <main className="min-h-screen bg-slate-900/5 sm:bg-slate-200/60 flex items-center justify-center p-0 sm:p-4 selection:bg-purple-200">
       {/* Mobile Card Container */}
       <div
-        className="w-full max-w-[400px] min-h-screen sm:min-h-[852px] sm:max-h-[920px] sm:rounded-[40px] shadow-2xl relative overflow-hidden flex flex-col justify-between"
+        className="w-full max-w-[400px] min-h-screen sm:min-h-[820px] sm:max-h-[920px] sm:rounded-[40px] shadow-2xl relative overflow-hidden flex flex-col justify-between"
         style={{
           background:
             'linear-gradient(160deg, rgb(67, 56, 202) 0%, rgb(91, 33, 182) 55%, rgb(99, 102, 241) 100%)',
@@ -297,7 +287,7 @@ export default function LoginPage() {
               width={340}
               height={300}
               priority
-              className="w-full max-w-[260px] sm:max-w-[295px] mx-auto object-contain drop-shadow-xl relative z-10"
+              className="w-full max-w-[260px] sm:max-w-[350px] mx-auto object-contain drop-shadow-xl relative z-10"
             />
           </div>
         </section>
@@ -360,19 +350,6 @@ export default function LoginPage() {
               <div className="mb-3 p-3 rounded-2xl bg-emerald-50 border border-emerald-200/80 flex items-start gap-2 text-xs text-emerald-700 animate-in fade-in">
                 <CheckCircle className="w-4 h-4 shrink-0 mt-0.5 text-emerald-500" />
                 <span className="leading-tight">{successMessage}</span>
-              </div>
-            )}
-
-            {appleToast && (
-              <div className="mb-3 p-3 rounded-2xl bg-slate-900 text-white flex items-center justify-between text-xs animate-in fade-in">
-                <span>Masuk dengan Apple segera hadir! Silakan gunakan Google atau Email.</span>
-                <button
-                  type="button"
-                  onClick={() => setAppleToast(false)}
-                  className="text-slate-400 hover:text-white ml-2 p-1 cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
               </div>
             )}
 
@@ -496,19 +473,7 @@ export default function LoginPage() {
           </div>
 
           {/* Social Sign-In Buttons */}
-          <div className="grid grid-cols-2 gap-3">
-            {/* Apple Login Button */}
-            <button
-              type="button"
-              onClick={handleAppleAuthClick}
-              className="flex items-center justify-center py-2.5 px-4 rounded-2xl bg-[#0F172A] hover:bg-black text-white text-xs font-semibold shadow-xs transition active:scale-95 gap-2 cursor-pointer"
-            >
-              <svg className="w-3.5 h-3.5 fill-current mb-0.5" viewBox="0 0 170 170">
-                <path d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.35.13-9.16-1.9-14.42-6.08-3.69-3.04-7.67-7.81-11.96-14.34-6.3-9.67-11.05-20.73-14.24-33.17-3.2-12.44-4.8-23.77-4.8-34 0-14.74 3.73-26.69 11.19-35.85 7.45-9.16 16.71-13.82 27.78-14 4.8.12 10.05 1.37 15.76 3.76 5.71 2.39 9.38 3.65 11.02 3.76 1.41 0 5.41-1.37 12-4.11 6.59-2.74 12.35-3.87 17.29-3.41 12.82.72 23.01 5.34 30.58 13.88-11.05 6.72-16.48 16.03-16.29 27.91.2 9.53 3.9 17.5 11.1 23.9 7.21 6.4 15.65 10.15 25.32 11.27-2.11 6.32-4.63 12.56-7.55 18.72zM119.22 31.85c0-6.85 2.5-13.3 7.5-19.34 5-6.04 11.19-9.87 18.57-11.51.53 1.29.8 2.65.8 4.07 0 6.74-2.6 13.25-7.79 19.53-5.2 6.27-11.45 10.03-18.75 11.27-.13-1.34-.33-2.68-.33-4.02z" />
-              </svg>
-              <span>Apple</span>
-            </button>
-
+          <div className="grid grid-cols-1 gap-3">
             {/* Google Login Button */}
             <button
               type="button"
