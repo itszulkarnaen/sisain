@@ -267,7 +267,13 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 )}
               >
                 <div className="w-10 h-10 flex items-center justify-center shrink-0 mb-1">
-                  <CategoryIcon icon={cat.icon} name={cat.name} size={40} className="w-10 h-10 object-contain" />
+                  <CategoryIcon
+                    icon={cat.icon}
+                    name={cat.name}
+                    color={cat.color}
+                    size={40}
+                    className="w-10 h-10 object-contain"
+                  />
                 </div>
                 <span className="text-[11px] font-bold text-slate-800 truncate w-full text-center">
                   {cat.name}

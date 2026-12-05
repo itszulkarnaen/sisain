@@ -68,7 +68,13 @@ export const CategoryBudgetGrid: React.FC<CategoryBudgetGridProps> = ({
               {/* Top Row: Icon + Percentage */}
               <div className="flex items-center justify-between">
                 <div className="w-10 h-10 flex items-center justify-center shrink-0">
-                  <CategoryIcon icon={category.icon} name={category.name} size={40} className="w-10 h-10 object-contain" />
+                  <CategoryIcon
+                    icon={category.icon}
+                    name={category.name}
+                    color={category.color}
+                    size={40}
+                    className="w-10 h-10 object-contain"
+                  />
                 </div>
                 <span className={clsx('text-xs font-bold', statusColorClass)}>
                   {percentage}%

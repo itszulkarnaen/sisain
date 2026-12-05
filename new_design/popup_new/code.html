@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Update Baru Telah Hadir! - sisa.in</title>
+<!-- Google Fonts: Plus Jakarta Sans -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS v3 with Forms & Container Queries -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script data-purpose="tailwind-config">
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f8f9ff',
+              100: '#eff4ff',
+              200: '#e0e7ff',
+              300: '#c7d2fe',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    }
+  </script>
+<!-- Custom Styles for Modal Animations & Glassmorphism -->
+<style data-purpose="modal-animations">
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    @keyframes pulseSparkle {
+      0%, 100% { opacity: 0.45; transform: scale(0.95); }
+      50% { opacity: 1; transform: scale(1.1); }
+    }
+    .animate-float-slow {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+    .animate-sparkle {
+      animation: pulseSparkle 2.8s ease-in-out infinite;
+    }
+  </style>
+<style data-purpose="scrollbar-hide">
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased bg-slate-900/60 min-h-screen flex items-center justify-center p-3 sm:p-5 selection:bg-brand-200 selection:text-brand-900">
+<!-- BEGIN: AppBackdrop -->
+<!-- Simulated dimmed mobile app backdrop behind the modal -->
+<div aria-hidden="true" class="fixed inset-0 bg-gradient-to-b from-slate-900/50 via-indigo-950/55 to-slate-900/70 backdrop-blur-[3px] -z-10"></div>
+<!-- END: AppBackdrop -->
+<!-- BEGIN: UpdateModal -->
+<main aria-labelledby="modal-title" aria-modal="true" class="w-full max-w-[400px] bg-white rounded-[30px] shadow-[0_24px_60px_-15px_rgba(49,46,129,0.35)] overflow-hidden border border-white/80 flex flex-col max-h-[92vh]" data-purpose="update-notification-modal" role="dialog">
+<!-- BEGIN: ModalHeroHeader -->
+<header class="relative bg-gradient-to-br from-[#6366f1] via-[#4f46e5] to-[#4338ca] px-5 pt-4 pb-6 text-white overflow-hidden shrink-0">
+<!-- Subtle decorative background circles & sparkles -->
+<div class="absolute -top-10 -right-10 w-36 h-36 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
+<div class="absolute -bottom-8 -left-8 w-28 h-28 rounded-full bg-indigo-300/20 blur-lg pointer-events-none"></div>
+<!-- Floating Sparkle Accents -->
+<svg class="absolute top-14 left-6 w-4 h-4 text-amber-300 animate-sparkle pointer-events-none" fill="currentColor" viewbox="0 0 24 24">
+<path d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8L12 2Z"></path>
+</svg>
+<svg class="absolute bottom-6 right-8 w-3.5 h-3.5 text-indigo-200 animate-sparkle pointer-events-none" fill="currentColor" style="animation-delay: 1.1s;" viewbox="0 0 24 24">
+<path d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8L12 2Z"></path>
+</svg>
+<!-- Top Bar: Brand Pill Badge & Close Button -->
+<div class="relative z-10 flex items-center justify-between mb-3">
+<!-- sisa.in Logo + Pill Badge -->
+<div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-md border border-white/25 rounded-full pl-1.5 pr-3 py-1 shadow-sm">
+<img alt="Logo sisa.in" class="w-6 h-6 rounded-full object-cover bg-brand-100 shadow-sm" src="https://lh3.googleusercontent.com/aida/ALJJyrAs81tEN0F5Ek4TuI6ZAvB4SkV5j5rU8FkIuDi1WEtEjmADgAeLYfVXXzjUm0I_nHyaAfhm0Dce_sTRsZOyOrofUU3HO4Y29mOWGCO8a113w79tRZuYaFLbCRGwWC3ISOobhhRrNwY09bgSK3PRlM39KrlsooLmFzR-KP4hMaOMFP0QgK6nxA_nk68-RpIDeLTWGx0AOsOxH9YHmnI6IPbmdElyObREvs5zIPqrd4Aa"/>
+<span class="text-[11px] font-bold tracking-wide text-white">
+            Yang Baru di sisa.in
+          </span>
+</div>
+<!-- Close 'X' Button -->
+<button aria-label="Tutup modal" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 transition-all flex items-center justify-center text-white/90 hover:text-white border border-white/20" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewbox="0 0 24 24">
+<path d="M18 6L6 18M6 6l12 12"></path>
+</svg>
+</button>
+</div>
+<!-- Hero Illustration Centerpiece -->
+<div class="relative z-10 flex justify-center items-center pt-1 pb-1">
+<div class="relative w-32 h-28 flex items-center justify-center animate-float-slow">
+<img alt="Ilustrasi Pembaruan sisa.in" class="w-full h-full object-contain drop-shadow-[0_10px_18px_rgba(30,27,75,0.28)]" src="https://lh3.googleusercontent.com/aida/ALJJyrAcFuQV2l-YZUGTfyc0CkG_-HTIij99iIFwj30ibqU5Muap7Zjit3Cb0S_cNKsjtIsPG6Rp1tNVqRQVVfx_-sHxwttZaTrCdRcBIXDeMIzuVDX98pSy9dqly7NY-54PgFCJ9gVq7IoyZzzyYhwpUH3Rmta7dIRkE9cTtqLXgiaP-OzcDlFOLsmE0NZszeVf8pEKoI2gdq4fOjdy1_WDoIiYbHJ90BQ-s35zHDOD5Z7Q"/>
+</div>
+</div>
+</header>
+<!-- END: ModalHeroHeader -->
+<!-- BEGIN: ModalBody -->
+<div class="px-5 pt-5 pb-4 overflow-y-auto no-scrollbar flex-1 bg-white">
+<!-- Title & Subtitle -->
+<section class="mb-4 text-left" data-purpose="modal-intro">
+<h1 class="text-[20px] font-extrabold text-slate-900 tracking-tight leading-snug" id="modal-title">
+          Update Baru Telah Hadir! 🎉
+        </h1>
+<p class="mt-1.5 text-[13px] leading-relaxed text-slate-500 font-medium">
+          Kami baru saja merilis beberapa pembaruan biar catat keuangan harianmu makin fleksibel dan ngebut.
+        </p>
+</section>
+<!-- Feature List Cards -->
+<section aria-label="Daftar Pembaruan" class="space-y-2.5" data-purpose="feature-list">
+<!-- Feature Card 1: Highlighted with soft purple border/tint -->
+<article class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-brand-50 border border-brand-200/90 shadow-[0_2px_10px_-3px_rgba(79,70,229,0.08)]">
+<!-- Icon Tag -->
+<div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0 shadow-sm shadow-brand-600/25">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24">
+<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"></path>
+<circle cx="7.5" cy="7.5" fill="currentColor" r=".5"></circle>
+</svg>
+</div>
+<!-- Content -->
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-2 flex-wrap">
+<h2 class="text-[13.5px] font-bold text-slate-900 leading-tight">
+                Kategori Custom Per Akun
+              </h2>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wider uppercase bg-brand-600 text-white">
+                BARU
+              </span>
+</div>
+<p class="mt-1 text-[12px] leading-relaxed text-slate-600">
+              Sekarang kamu bisa bikin kategori pengeluaran &amp; pemasukan sendiri lengkap dengan ikon emoji dan warna latar bulat!
+            </p>
+</div>
+</article>
+<!-- Feature Card 2: Riwayat Transaksi & Filter Tanggal -->
+<article class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-slate-50/80 border border-slate-200/70">
+<!-- Icon Calendar -->
+<div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center shrink-0">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24">
+<rect height="18" rx="2" ry="2" width="18" x="3" y="4"></rect>
+<line x1="16" x2="16" y1="2" y2="6"></line>
+<line x1="8" x2="8" y1="2" y2="6"></line>
+<line x1="3" x2="21" y1="10" y2="10"></line>
+</svg>
+</div>
+<!-- Content -->
+<div class="flex-1 min-w-0">
+<h2 class="text-[13.5px] font-bold text-slate-900 leading-tight">
+              Riwayat Transaksi &amp; Filter Tanggal
+            </h2>
+<p class="mt-1 text-[12px] leading-relaxed text-slate-600">
+              Menu Home sekarang punya filter 7 Hari, Bulan Ini, hingga Pilih Tanggal bebas buat cari riwayat lama lebih cepat.
+            </p>
+</div>
+</article>
+<!-- Feature Card 3: Wajah Baru Login & Loading Instan -->
+<article class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-slate-50/80 border border-slate-200/70">
+<!-- Icon Login/Arrow -->
+<div class="w-10 h-10 rounded-xl bg-brand-100 text-brand-600 flex items-center justify-center shrink-0">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24">
+<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+<polyline points="10 17 15 12 10 7"></polyline>
+<line x1="15" x2="3" y1="12" y2="12"></line>
+</svg>
+</div>
+<!-- Content -->
+<div class="flex-1 min-w-0">
+<h2 class="text-[13.5px] font-bold text-slate-900 leading-tight">
+              Wajah Baru Login &amp; Loading Instan
+            </h2>
+<p class="mt-1 text-[12px] leading-relaxed text-slate-600">
+              Tampilan halaman login, logo baru sisa.in, dan splash loading yang jauh lebih fresh serta responsif.
+            </p>
+</div>
+</article>
+</section>
+</div>
+<!-- END: ModalBody -->
+<!-- BEGIN: ModalFooter -->
+<footer class="px-5 pt-2 pb-5 bg-white border-t border-slate-100/80 flex flex-col gap-2 shrink-0" data-purpose="modal-actions">
+<!-- Primary Purple CTA Button -->
+<button class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-700 hover:to-brand-600 active:scale-[0.99] transition-all text-white font-bold text-[13.5px] shadow-md shadow-brand-600/25 flex items-center justify-center gap-2" type="button">
+<span>Lihat Panduan Kategori Custom</span>
+<span aria-hidden="true" class="text-base leading-none">→</span>
+</button>
+<!-- Secondary Subtle Button -->
+<button class="w-full py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200/80 active:scale-[0.99] transition-all text-slate-600 font-semibold text-[13px]" type="button">
+        Mengerti, Tutup
+      </button>
+</footer>
+<!-- END: ModalFooter -->
+</main>
+<!-- END: UpdateModal -->
+</body></html>

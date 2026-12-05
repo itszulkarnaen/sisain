@@ -272,6 +272,7 @@ export const AutomationView: React.FC<AutomationViewProps> = ({
                       <CategoryIcon
                         icon={(categoryMap.get(categoryId) || defaultCategory)?.icon}
                         name={(categoryMap.get(categoryId) || defaultCategory)?.name}
+                        color={(categoryMap.get(categoryId) || defaultCategory)?.color}
                         size={28}
                         className="w-7 h-7 object-contain"
                       />
@@ -396,7 +397,13 @@ export const AutomationView: React.FC<AutomationViewProps> = ({
               >
                 <div className="flex items-center gap-3 overflow-hidden">
                   <div className="w-10 h-10 flex items-center justify-center shrink-0">
-                    <CategoryIcon icon={category?.icon || '🔁'} name={category?.name || rule.title} size={40} className="w-10 h-10 object-contain" />
+                    <CategoryIcon
+                      icon={category?.icon || '🔁'}
+                      name={category?.name || rule.title}
+                      color={category?.color}
+                      size={40}
+                      className="w-10 h-10 object-contain"
+                    />
                   </div>
                   <div className="truncate">
                     <div className="flex items-center gap-1.5">
@@ -548,6 +555,7 @@ export const AutomationView: React.FC<AutomationViewProps> = ({
                         <CategoryIcon
                           icon={(categoryMap.get(editCategoryId) || defaultCategory)?.icon}
                           name={(categoryMap.get(editCategoryId) || defaultCategory)?.name}
+                          color={(categoryMap.get(editCategoryId) || defaultCategory)?.color}
                           size={28}
                           className="w-7 h-7 object-contain"
                         />
@@ -705,7 +713,7 @@ export const AutomationView: React.FC<AutomationViewProps> = ({
                     )}
                   >
                     <div className="w-9 h-9 flex items-center justify-center shrink-0 mb-1">
-                      <CategoryIcon icon={c.icon} name={c.name} size={36} className="w-9 h-9 object-contain" />
+                      <CategoryIcon icon={c.icon} name={c.name} color={c.color} size={36} className="w-9 h-9 object-contain" />
                     </div>
                     <span className="text-[11px] font-bold text-slate-800 truncate w-full text-center">
                       {c.name}

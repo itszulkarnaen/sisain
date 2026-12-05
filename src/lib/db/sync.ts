@@ -1,9 +1,59 @@
 import { db } from './dexie';
 import { supabase, isSupabaseConfigured } from '../supabase/client';
-import { Transaction, Budget } from '@/types';
+import { Transaction, Budget, Category } from '@/types';
 import { LEGACY_CATEGORY_ID_MAP } from '../constants/defaults';
 
 export type SyncStatus = 'SYNCED' | 'PENDING' | 'OFFLINE' | 'ERROR';
+
+/**
+ * Upload semua kategori custom lokal yang belum tersinkronisasi ke Supabase Cloud
+ */
+export async function syncPendingCategories(): Promise<{ success: boolean; count: number; error?: string }> {
+  if (!navigator.onLine || !isSupabaseConfigured || !supabase) {
+    return { success: false, count: 0, error: 'Offline / Supabase not configured' };
+  }
+
+  try {
+    const pendingCategories = await db.categories
+      .filter((cat) => cat.is_synced === false && !!cat.user_id && cat.user_id !== 'user-usep-default' && cat.user_id !== 'guest-user')
+      .toArray();
+
+    if (pendingCategories.length === 0) {
+      return { success: true, count: 0 };
+    }
+
+    const payload = pendingCategories.map((cat) => ({
+      id: cat.id,
+      user_id: cat.user_id,
+      name: cat.name,
+      icon: cat.icon,
+      color: cat.color,
+      type: cat.type,
+      created_at: cat.created_at || new Date().toISOString(),
+    }));
+
+    const { error } = await supabase
+      .from('categories')
+      .upsert(payload, { onConflict: 'id' });
+
+    if (error) {
+      console.error('Error syncing categories to Supabase:', error);
+      return { success: false, count: 0, error: error.message };
+    }
+
+    await db.transaction('rw', db.categories, async () => {
+      for (const cat of pendingCategories) {
+        await db.categories.update(cat.id, { is_synced: true });
+      }
+    });
+
+    return { success: true, count: pendingCategories.length };
+  } catch (err: unknown) {
+    const errorMsg = err instanceof Error ? err.message : String(err);
+    console.error('Category sync failed:', errorMsg);
+    return { success: false, count: 0, error: errorMsg };
+  }
+}
 
 /**
  * Upload semua transaksi lokal yang belum tersinkronisasi ke cloud
@@ -35,6 +85,9 @@ export async function syncPendingTransactions(): Promise<{ success: boolean; cou
     }
 
     const userId = validPendingTransactions[0].user_id;
+
+    // Pastikan kategori custom sudah tersinkronisasi sebelum transaksi agar tidak melanggar FK
+    await syncPendingCategories();
 
     // Pastikan user punya wallet valid di Supabase
     const { data: wallets } = await supabase
@@ -187,10 +240,15 @@ export async function hydrateFromCloud(userId: string) {
 
   try {
     const [
+      { data: cloudCategories, error: catError },
       { data: cloudTx, error: txError },
       { data: cloudBudgets, error: budgetError },
       { data: cloudRules, error: ruleError },
     ] = await Promise.all([
+      supabase
+        .from('categories')
+        .select('*')
+        .eq('user_id', userId),
       supabase
         .from('transactions')
         .select('*')
@@ -205,6 +263,15 @@ export async function hydrateFromCloud(userId: string) {
         .select('*')
         .eq('user_id', userId),
     ]);
+
+    // 0. Custom Categories per user
+    if (!catError && cloudCategories && cloudCategories.length > 0) {
+      const localCategories: Category[] = cloudCategories.map((c) => ({
+        ...c,
+        is_synced: true,
+      }));
+      await db.categories.bulkPut(localCategories);
+    }
 
     // 1. Transactions
     if (!txError && cloudTx && cloudTx.length > 0) {

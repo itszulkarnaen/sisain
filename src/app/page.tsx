@@ -5,7 +5,13 @@ import { useRouter } from 'next/navigation';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/lib/db/dexie';
 import { initializeAppData, deduplicateAndSyncCategories, deduplicateAndSyncBudgets } from '@/lib/db/initialData';
-import { syncPendingTransactions, syncBudgetsToCloud, hydrateFromCloud, SyncStatus } from '@/lib/db/sync';
+import {
+  syncPendingTransactions,
+  syncPendingCategories,
+  syncBudgetsToCloud,
+  hydrateFromCloud,
+  SyncStatus,
+} from '@/lib/db/sync';
 import { LEGACY_CATEGORY_ID_MAP } from '@/lib/constants/defaults';
 import { supabase } from '@/lib/supabase/client';
 import { calculateSafeToSpend } from '@/lib/utils/payday';
@@ -19,13 +25,18 @@ import { TransactionModal } from '@/components/transaction/TransactionModal';
 import { SoftLockModal } from '@/components/paywall/SoftLockModal';
 import { ProfileSettingsModal } from '@/components/profile/ProfileSettingsModal';
 import { PwaInstallModal } from '@/components/pwa/PwaInstallModal';
-import { BudgetView } from '@/components/views/BudgetView';
+import { BudgetView, CustomCategoryInput } from '@/components/views/BudgetView';
 import { AutomationView } from '@/components/views/AutomationView';
 import { ReportsView } from '@/components/views/ReportsView';
 import { ProfileView } from '@/components/views/ProfileView';
 import { ConfirmModal } from '@/components/common/ConfirmModal';
 import { DesktopNoticeBanner } from '@/components/common/DesktopNoticeBanner';
 import { LoadingScreen } from '@/components/common/LoadingScreen';
+import {
+  WhatsNewModal,
+  CURRENT_UPDATE_VERSION,
+  UPDATE_STORAGE_KEY,
+} from '@/components/common/WhatsNewModal';
 import { isMaintenanceActive } from '@/config/maintenance';
 import { encryptSalary, decryptSalary } from '@/lib/crypto/salaryCipher';
 import { formatRupiah } from '@/lib/utils/currency';
@@ -48,6 +59,59 @@ export default function Home() {
   const [googleAvatarUrl, setGoogleAvatarUrl] = useState<string | null>(null);
   const [isPwaModalOpen, setIsPwaModalOpen] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null); // eslint-disable-line @typescript-eslint/no-explicit-any
+  const [isWhatsNewOpen, setIsWhatsNewOpen] = useState(false);
+  const [hasSeenCurrentUpdate, setHasSeenCurrentUpdate] = useState<boolean | null>(null);
+  const [customCategoryGuideStep, setCustomCategoryGuideStep] = useState<number | null>(null);
+
+  const markCurrentUpdateSeen = (userId?: string) => {
+    setHasSeenCurrentUpdate(true);
+    const isRealUser = !!userId && userId !== 'user-usep-default' && userId !== 'guest-user';
+
+    if (typeof window !== 'undefined') {
+      try {
+        if (isRealUser) {
+          localStorage.setItem(`${UPDATE_STORAGE_KEY}_${userId}`, CURRENT_UPDATE_VERSION);
+        } else {
+          localStorage.setItem(UPDATE_STORAGE_KEY, CURRENT_UPDATE_VERSION);
+        }
+      } catch {}
+    }
+
+    if (supabase && isRealUser) {
+      void supabase.auth
+        .updateUser({
+          data: { seen_update_version: CURRENT_UPDATE_VERSION },
+        })
+        .catch((err) => {
+          console.warn('Failed to persist seen_update_version to Supabase:', err);
+        });
+    }
+  };
+
+  // Show What's New modal once per account & update version after auth check completes
+  useEffect(() => {
+    if (authChecking || hasSeenCurrentUpdate !== false || isMaintenanceActive()) return;
+    const timer = setTimeout(() => {
+      setIsWhatsNewOpen(true);
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [authChecking, hasSeenCurrentUpdate]);
+
+  const handleCloseWhatsNew = () => {
+    markCurrentUpdateSeen(profile?.id);
+    setIsWhatsNewOpen(false);
+  };
+
+  const handleStartCustomCategoryGuide = () => {
+    markCurrentUpdateSeen(profile?.id);
+    setIsWhatsNewOpen(false);
+    setIsProfileViewOpen(false);
+    if (activeTab === 'budget') {
+      setCustomCategoryGuideStep(2);
+    } else {
+      setCustomCategoryGuideStep(1);
+    }
+  };
 
   // Listen for beforeinstallprompt on Android/Chrome & handle first-time visitor PWA guide
   useEffect(() => {
@@ -67,7 +131,8 @@ export default function Home() {
     if (!isStandalone) {
       try {
         const dismissed = localStorage.getItem('sisain_pwa_prompt_dismissed');
-        if (!dismissed) {
+        const seenUpdate = localStorage.getItem(UPDATE_STORAGE_KEY) === CURRENT_UPDATE_VERSION;
+        if (!dismissed && seenUpdate) {
           const timer = setTimeout(() => {
             setIsPwaModalOpen(true);
           }, 2500);
@@ -99,7 +164,11 @@ export default function Home() {
         if (isGuest === 'true') {
           await initializeAppData().catch(console.error);
           await deduplicateAndSyncBudgets().catch(console.error);
-          if (isMounted) setAuthChecking(false);
+          const seenLocal = localStorage.getItem(UPDATE_STORAGE_KEY) === CURRENT_UPDATE_VERSION;
+          if (isMounted) {
+            setHasSeenCurrentUpdate(seenLocal);
+            setAuthChecking(false);
+          }
           return;
         }
       }
@@ -117,6 +186,24 @@ export default function Home() {
         }
 
         const user = session.user;
+        const seenInMetadata = user.user_metadata?.seen_update_version === CURRENT_UPDATE_VERSION;
+        const seenInLocal =
+          typeof window !== 'undefined' &&
+          localStorage.getItem(`${UPDATE_STORAGE_KEY}_${user.id}`) === CURRENT_UPDATE_VERSION;
+
+        if (seenInMetadata && typeof window !== 'undefined') {
+          try {
+            localStorage.setItem(`${UPDATE_STORAGE_KEY}_${user.id}`, CURRENT_UPDATE_VERSION);
+          } catch {}
+        } else if (!seenInMetadata && seenInLocal) {
+          void supabase.auth
+            .updateUser({ data: { seen_update_version: CURRENT_UPDATE_VERSION } })
+            .catch(() => {});
+        }
+
+        if (isMounted) {
+          setHasSeenCurrentUpdate(seenInMetadata || seenInLocal);
+        }
         const userEmail = user.email || '';
         const userFullName =
           user.user_metadata?.full_name ||
@@ -222,7 +309,7 @@ export default function Home() {
 
         // 2. Claim old local transactions to authenticated user instead of deleting
         if (!existingLocalProfile || existingLocalProfile.id !== user.id) {
-          await db.transaction('rw', [db.profiles, db.transactions, db.budgets, db.recurringRules], async () => {
+          await db.transaction('rw', [db.profiles, db.transactions, db.budgets, db.recurringRules, db.categories], async () => {
             await db.profiles.clear();
             await db.transactions
               .where('user_id')
@@ -230,6 +317,9 @@ export default function Home() {
               .modify({ user_id: user.id, is_synced: false });
             await db.budgets.where('user_id').equals('user-usep-default').delete();
             await db.recurringRules.where('user_id').equals('user-usep-default').delete();
+            await db.categories
+              .filter((c) => c.user_id !== null && c.user_id !== user.id)
+              .delete();
           });
         }
 
@@ -250,6 +340,7 @@ export default function Home() {
           try {
             if (isMounted) setSyncStatus('PENDING');
             await hydrateFromCloud(user.id);
+            await syncPendingCategories();
             await syncBudgetsToCloud(user.id);
             await syncPendingTransactions();
             if (isMounted) setSyncStatus('SYNCED');
@@ -277,7 +368,8 @@ export default function Home() {
   useEffect(() => {
     const handleOnline = () => {
       setSyncStatus('PENDING');
-      syncPendingTransactions()
+      syncPendingCategories()
+        .then(() => syncPendingTransactions())
         .then(() => setSyncStatus('SYNCED'))
         .catch(() => setSyncStatus('ERROR'));
     };
@@ -380,28 +472,6 @@ export default function Home() {
       budgets,
     });
   }, [profile, transactions, recurringRules, budgets]);
-
-  // Today's Transactions & Expense
-  const todayStr = format(new Date(), 'yyyy-MM-dd');
-  const todayTransactions = useMemo(() => {
-    return transactions.filter((tx) => {
-      if (!tx.transaction_date) return false;
-      const cleanDate = tx.transaction_date.slice(0, 10);
-      return cleanDate === todayStr;
-    });
-  }, [transactions, todayStr]);
-
-  const totalTodayExpense = useMemo(() => {
-    return todayTransactions
-      .filter((tx) => tx.type === 'EXPENSE')
-      .reduce((acc, tx) => acc + tx.amount, 0);
-  }, [todayTransactions]);
-
-  const totalTodayIncome = useMemo(() => {
-    return todayTransactions
-      .filter((tx) => tx.type === 'INCOME')
-      .reduce((acc, tx) => acc + tx.amount, 0);
-  }, [todayTransactions]);
 
   // Spending per category map for current cycle
   const categorySpendingMap = useMemo(() => {
@@ -652,6 +722,143 @@ export default function Home() {
     }
   };
 
+  const handleCreateCategory = async (input: CustomCategoryInput) => {
+    const userId = profile?.id || 'user-usep-default';
+    const categoryId = crypto.randomUUID();
+    const now = new Date().toISOString();
+
+    const newCategory: Category = {
+      id: categoryId,
+      user_id: userId,
+      name: input.name,
+      icon: input.icon,
+      color: input.color,
+      type: input.type,
+      created_at: now,
+      is_synced: false,
+    };
+
+    await db.categories.put(newCategory);
+
+    // Sync ke Supabase terlebih dahulu jika online, baru budget agar FK aman
+    if (supabase && userId !== 'user-usep-default' && userId !== 'guest-user') {
+      void (async () => {
+        try {
+          const { error } = await supabase.from('categories').upsert(
+            {
+              id: newCategory.id,
+              user_id: userId,
+              name: newCategory.name,
+              icon: newCategory.icon,
+              color: newCategory.color,
+              type: newCategory.type,
+              created_at: now,
+            },
+            { onConflict: 'id' }
+          );
+          if (!error) {
+            await db.categories.update(newCategory.id, { is_synced: true });
+          }
+        } catch (err) {
+          console.warn('Background sync create category failed:', err);
+        }
+      })();
+    }
+
+    if (input.type === 'EXPENSE' && input.monthlyLimit && input.monthlyLimit > 0) {
+      await handleSaveBudget(categoryId, input.monthlyLimit);
+    }
+  };
+
+  const handleUpdateCategory = async (
+    categoryId: string,
+    input: Pick<CustomCategoryInput, 'name' | 'icon' | 'color'>
+  ) => {
+    const existing = await db.categories.get(categoryId);
+    if (!existing || existing.user_id === null) return;
+
+    const userId = profile?.id || existing.user_id;
+    await db.categories.update(categoryId, {
+      name: input.name,
+      icon: input.icon,
+      color: input.color,
+      is_synced: false,
+    });
+
+    if (supabase && userId && userId !== 'user-usep-default' && userId !== 'guest-user') {
+      void (async () => {
+        try {
+          const { error } = await supabase
+            .from('categories')
+            .update({
+              name: input.name,
+              icon: input.icon,
+              color: input.color,
+            })
+            .eq('id', categoryId)
+            .eq('user_id', userId);
+          if (!error) {
+            await db.categories.update(categoryId, { is_synced: true });
+          }
+        } catch (err) {
+          console.warn('Background sync update category failed:', err);
+        }
+      })();
+    }
+  };
+
+  const handleDeleteCategory = async (categoryId: string) => {
+    const existing = await db.categories.get(categoryId);
+    if (!existing || existing.user_id === null) return;
+
+    const userId = profile?.id || existing.user_id;
+    const fallbackCategoryId =
+      existing.type === 'INCOME'
+        ? 'c0000001-0000-0000-0000-000000000008' // Side Hustle
+        : 'c0000001-0000-0000-0000-000000000009'; // Tidak Terduga
+
+    await db.transaction('rw', [db.transactions, db.budgets, db.recurringRules, db.categories], async () => {
+      await db.transactions
+        .where('category_id')
+        .equals(categoryId)
+        .modify({ category_id: fallbackCategoryId, is_synced: false });
+      await db.recurringRules
+        .filter((rule) => rule.category_id === categoryId)
+        .modify({ category_id: fallbackCategoryId });
+      await db.budgets.where('category_id').equals(categoryId).delete();
+      await db.categories.delete(categoryId);
+    });
+
+    if (supabase && userId && userId !== 'user-usep-default' && userId !== 'guest-user') {
+      void (async () => {
+        try {
+          await supabase
+            .from('transactions')
+            .update({ category_id: fallbackCategoryId })
+            .eq('user_id', userId)
+            .eq('category_id', categoryId);
+          await supabase
+            .from('recurring_rules')
+            .update({ category_id: fallbackCategoryId })
+            .eq('user_id', userId)
+            .eq('category_id', categoryId);
+          await supabase
+            .from('budgets')
+            .delete()
+            .eq('user_id', userId)
+            .eq('category_id', categoryId);
+          await supabase
+            .from('categories')
+            .delete()
+            .eq('id', categoryId)
+            .eq('user_id', userId);
+        } catch (err) {
+          console.warn('Background sync delete category failed:', err);
+        }
+      })();
+    }
+  };
+
   const handleAddRecurringRule = async (data: {
     title: string;
     amount: number;
@@ -895,11 +1102,12 @@ export default function Home() {
       localStorage.removeItem('sisain_guest');
       localStorage.removeItem('ninetopay_guest');
     }
-    await db.transaction('rw', [db.profiles, db.transactions, db.budgets, db.recurringRules], async () => {
+    await db.transaction('rw', [db.profiles, db.transactions, db.budgets, db.recurringRules, db.categories], async () => {
       await db.profiles.clear();
       await db.transactions.clear();
       await db.budgets.clear();
       await db.recurringRules.clear();
+      await db.categories.filter((c) => c.user_id !== null).delete();
     });
     router.replace('/login');
   };
@@ -980,12 +1188,10 @@ export default function Home() {
                 onItemClick={() => setActiveTab('budget')}
               />
 
-              {/* Today Transactions List */}
+              {/* Transaction History List with Date Range Filter */}
               <TodayTransactions
-                transactions={todayTransactions}
+                transactions={transactions}
                 categories={categories}
-                totalTodayExpense={totalTodayExpense}
-                totalTodayIncome={totalTodayIncome}
                 onItemClick={handleEditTransaction}
                 onViewAllClick={() => setActiveTab('reports')}
               />
@@ -1000,6 +1206,11 @@ export default function Home() {
               isProOrTrial={isProOrTrial}
               onLockedFeatureClick={() => setIsPaywallOpen(true)}
               onSaveBudget={handleSaveBudget}
+              onCreateCategory={handleCreateCategory}
+              onUpdateCategory={handleUpdateCategory}
+              onDeleteCategory={handleDeleteCategory}
+              guideStep={customCategoryGuideStep}
+              onGuideStepChange={setCustomCategoryGuideStep}
             />
           )}
 
@@ -1036,8 +1247,13 @@ export default function Home() {
           onTabChange={(tab) => {
             setIsProfileViewOpen(false);
             setActiveTab(tab);
+            if (tab === 'budget' && customCategoryGuideStep === 1) {
+              setCustomCategoryGuideStep(2);
+            }
           }}
           onOpenAddModal={handleOpenAddModal}
+          highlightBudgetTab={customCategoryGuideStep === 1}
+          onSkipGuide={() => setCustomCategoryGuideStep(null)}
         />
 
         {/* Add / Edit Transaction Drawer / Numpad Modal */}
@@ -1051,6 +1267,13 @@ export default function Home() {
           }}
           onSave={handleSaveTransaction}
           onDelete={handleDeleteTransaction}
+        />
+
+        {/* What's New Update Notification Modal */}
+        <WhatsNewModal
+          isOpen={isWhatsNewOpen}
+          onClose={handleCloseWhatsNew}
+          onStartCustomCategoryGuide={handleStartCustomCategoryGuide}
         />
 
         {/* Sultan / Membership Modal */}

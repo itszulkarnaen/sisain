@@ -424,6 +424,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                         <CategoryIcon
                           icon={cat?.icon}
                           name={cat?.name}
+                          color={cat?.color}
                           size={16}
                           className="w-4 h-4 object-contain inline-block shrink-0"
                         />
@@ -572,6 +573,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                         <CategoryIcon
                           icon={cat?.icon}
                           name={cat?.name}
+                          color={cat?.color}
                           size={20}
                           className="w-5 h-5 object-contain"
                         />
